@@ -238,6 +238,9 @@ class MeteoAltoAdigeClient:
 
         self._stations_cache: dict[str, Station] = {}
 
+        # Raw payload of the last sensors response, for diagnostics.
+        self.last_sensors_payload: list[dict[str, Any]] | None = None
+
     async def _get_json(
         self,
         url: str,
@@ -323,6 +326,8 @@ class MeteoAltoAdigeClient:
             raise MeteoAltoAdigeError(
                 "Invalid sensors API response"
             )
+
+        self.last_sensors_payload = payload
 
         if not payload:
             raise MeteoAltoAdigeError(
