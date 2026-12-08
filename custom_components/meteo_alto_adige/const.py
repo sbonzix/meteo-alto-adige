@@ -13,6 +13,9 @@ STATIONS_URL = f"{API_BASE_URL}/stations"
 
 SENSORS_URL = f"{API_BASE_URL}/sensors"
 
+# Station code suffixes: MS weather, SF snow, WS wind. Water stations are excluded.
+WEATHER_STATION_SUFFIXES = ("MS", "SF", "WS")
+
 DEFAULT_SCAN_INTERVAL = 600
 
 # Station entities become unavailable when the newest

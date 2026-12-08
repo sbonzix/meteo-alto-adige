@@ -104,7 +104,11 @@ class MeteoAltoAdigeConfigFlow(
         station_options = [
             SelectOptionDict(
                 value=station.station_id,
-                label=station.name,
+                label=(
+                    f"{station.name} ({station.altitude:.0f} m)"
+                    if station.altitude is not None
+                    else station.name
+                ),
             )
             for station in stations
         ]

@@ -6,8 +6,10 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.meteo_alto_adige.const import DOMAIN
+from custom_components.meteo_alto_adige.const import DOMAIN, SENSORS_URL, STATIONS_URL
 from custom_components.meteo_alto_adige.entity import ATTRIBUTION
+
+from .conftest import load_fixture_json
 
 
 async def _setup(hass: HomeAssistant) -> MockConfigEntry:
@@ -58,3 +60,24 @@ async def test_sensor_metadata(hass: HomeAssistant, mock_api) -> None:
     assert bearing.attributes["state_class"] == SensorStateClass.MEASUREMENT_ANGLE
     assert bearing.attributes["unit_of_measurement"] == DEGREE
     assert bearing.attributes["attribution"] == ATTRIBUTION
+
+
+async def test_snow_height_sensor(hass: HomeAssistant, mock_api) -> None:
+    """Given the 45200SF payload, When the entry sets up,
+    Then the snow height sensor shows 21.8 cm."""
+    mock_api.clear_requests()
+    mock_api.get(STATIONS_URL, json=load_fixture_json("stations.json"))
+    mock_api.get(SENSORS_URL, json=load_fixture_json("sensors_45200SF.json"))
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={"station_id": "45200SF", "station_name": "Casies Malga Pfinn"},
+        unique_id="station_45200SF",
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    snow = hass.states.get("sensor.casies_malga_pfinn_snow_height")
+    assert snow.state == "21.8"
+    assert snow.attributes["unit_of_measurement"] == "cm"
+    assert snow.attributes["device_class"] == SensorDeviceClass.DISTANCE

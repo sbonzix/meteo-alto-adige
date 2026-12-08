@@ -11,6 +11,7 @@ from aiohttp import ClientError, ClientSession
 from .const import (
     SENSORS_URL,
     STATIONS_URL,
+    WEATHER_STATION_SUFFIXES,
 )
 
 
@@ -107,8 +108,8 @@ def parse_station_list(
 
         station_code = str(station_code)
 
-        # Only meteorological stations.
-        if not station_code.upper().endswith("MS"):
+        # Only weather, snow and wind stations.
+        if not station_code.upper().endswith(WEATHER_STATION_SUFFIXES):
             continue
 
         name = (
@@ -217,6 +218,7 @@ def parse_sensor_data(
 
         "solar_radiation": value("GS"),
         "sunshine_duration": value("SD"),
+        "snow_height": value("HS"),
     }
 
 
