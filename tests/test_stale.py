@@ -2,16 +2,20 @@
 
 from datetime import datetime, timedelta, timezone
 
+import pytest
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import STATE_UNAVAILABLE
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_fire_time_changed,
 )
 
-from custom_components.meteo_alto_adige.const import DOMAIN
+from custom_components.meteo_alto_adige.const import DOMAIN, SENSORS_URL, STATIONS_URL
+
+from .conftest import load_fixture_json
 
 # Newest fixture measurement: 2026-12-08T22:50:00CET.
 MEASURED_AT = datetime(2026, 12, 8, 21, 50, tzinfo=timezone.utc)
@@ -76,3 +80,31 @@ async def test_stale_data_at_setup_retries_entry(
 
     assert entry.state is ConfigEntryState.SETUP_RETRY
     assert hass.states.get("sensor.bolzano_temperature") is None
+
+
+async def test_missing_measurement_time_keeps_data_and_warns_once(
+    hass: HomeAssistant, aioclient_mock, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Given the sensors API returns every DATE unparseable,
+    When the entry sets up,
+    Then the entry is LOADED, sensor.bolzano_temperature has its value,
+    sensor.bolzano_last_measurement is unknown and one warning is logged.
+    When the coordinator refreshes again, Then the warning count stays 1."""
+    sensors = load_fixture_json("sensors_83200MS.json")
+    for item in sensors:
+        item["DATE"] = "not-a-date"
+    aioclient_mock.get(STATIONS_URL, json=load_fixture_json("stations.json"))
+    aioclient_mock.get(SENSORS_URL, json=sensors)
+
+    entry = await _setup(hass)
+
+    assert entry.state is ConfigEntryState.LOADED
+    assert hass.states.get("sensor.bolzano_temperature").state == "-1.4"
+    assert hass.states.get("sensor.bolzano_last_measurement").state == STATE_UNKNOWN
+    assert caplog.text.count("no valid measurement time") == 1
+
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=11))
+    await hass.async_block_till_done()
+
+    assert hass.states.get("sensor.bolzano_temperature").state == "-1.4"
+    assert caplog.text.count("no valid measurement time") == 1

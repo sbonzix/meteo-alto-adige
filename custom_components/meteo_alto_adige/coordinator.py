@@ -15,6 +15,7 @@ class MeteoAltoAdigeCoordinator(DataUpdateCoordinator[dict]):
         super().__init__(hass, _LOGGER, name=DOMAIN, update_interval=timedelta(seconds=DEFAULT_SCAN_INTERVAL))
         self.client = MeteoAltoAdigeClient(async_get_clientsession(hass))
         self.station_id = entry.data[CONF_STATION_ID]
+        self._warned_no_time = False
     async def _async_update_data(self) -> dict:
         try:
             data = await self.client.station(self.station_id)
@@ -22,7 +23,11 @@ class MeteoAltoAdigeCoordinator(DataUpdateCoordinator[dict]):
             raise UpdateFailed(str(err)) from err
         updated = data["updated"]
         if updated is None:
-            raise UpdateFailed(f"Station {self.station_id} data has no valid measurement time")
+            if not self._warned_no_time:
+                _LOGGER.warning("Station %s data has no valid measurement time", self.station_id)
+                self._warned_no_time = True
+            return data
+        self._warned_no_time = False
         if dt_util.utcnow() - updated > timedelta(minutes=STALE_AFTER_MINUTES):
             raise UpdateFailed(f"Station {self.station_id} data is stale: last measurement {updated.isoformat()}")
         return data
