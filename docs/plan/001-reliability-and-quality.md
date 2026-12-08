@@ -29,7 +29,7 @@ Conclusion: no data bug. The confusion comes from two observation entities for d
 
 Now:
 
-- [ ] **T01 — Test harness.** Add `pytest-homeassistant-custom-component`, recorded API fixtures, and a CI test job.
+- [x] **T01 — Test harness.** Add `pytest-homeassistant-custom-component`, recorded API fixtures, and a CI test job.
   Done: `pytest` passes locally and in CI with one smoke test (config entry sets up, entities exist).
 - [ ] **T02 — Parse the timestamp.** Convert `DATE` (`CET`/`CEST` suffix) to an aware datetime. Add a `last_measurement` timestamp sensor.
   Done: unit tests for CET and CEST pass. The sensor shows the measurement time in the UI.
