@@ -14,6 +14,17 @@ def auto_enable_custom_integrations(enable_custom_integrations):
     yield
 
 
+# Five minutes after the newest fixture measurement (2026-12-08T22:50:00CET).
+FROZEN_NOW = "2026-12-08T21:55:00+00:00"
+
+
+@pytest.fixture(autouse=True)
+def frozen_clock(freezer):
+    """Freeze the clock so the fixture data is fresh."""
+    freezer.move_to(FROZEN_NOW)
+    return freezer
+
+
 def load_fixture_json(name: str):
     """Load a recorded API response."""
     return json.loads((FIXTURES / name).read_text(encoding="utf-8"))

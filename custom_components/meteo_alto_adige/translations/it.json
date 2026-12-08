@@ -60,6 +60,9 @@
       },
       "sunshine_duration": {
         "name": "Durata del soleggiamento"
+      },
+      "last_measurement": {
+        "name": "Ultima misurazione"
       }
     }
   }

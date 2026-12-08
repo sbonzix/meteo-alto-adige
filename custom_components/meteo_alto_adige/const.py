@@ -14,3 +14,7 @@ STATIONS_URL = f"{API_BASE_URL}/stations"
 SENSORS_URL = f"{API_BASE_URL}/sensors"
 
 DEFAULT_SCAN_INTERVAL = 600
+
+# Station entities become unavailable when the newest
+# measurement is older than this.
+STALE_AFTER_MINUTES = 60

@@ -31,9 +31,9 @@ Now:
 
 - [x] **T01 — Test harness.** Add `pytest-homeassistant-custom-component`, recorded API fixtures, and a CI test job.
   Done: `pytest` passes locally and in CI with one smoke test (config entry sets up, entities exist).
-- [ ] **T02 — Parse the timestamp.** Convert `DATE` (`CET`/`CEST` suffix) to an aware datetime. Add a `last_measurement` timestamp sensor.
+- [x] **T02 — Parse the timestamp.** Convert `DATE` (`CET`/`CEST` suffix) to an aware datetime. Add a `last_measurement` timestamp sensor.
   Done: unit tests for CET and CEST pass. The sensor shows the measurement time in the UI.
-- [ ] **T03 — Stale data.** Mark the station entities unavailable when the newest measurement is older than 60 minutes (decision D1).
+- [x] **T03 — Stale data.** Mark the station entities unavailable when the newest measurement is older than 60 minutes (decision D1).
   Done: scenario — Given a fixture 2 h old, When the coordinator refreshes, Then the temperature sensor is `unavailable`.
 - [ ] **T04 — Follow the forecast source.** Track state changes of the source entity. Write the state and call `async_update_listeners` on change.
   Follow entity registry renames of the source and update the stored option. Seen on 2026-12-08: the source was re-added as `weather.esterno_bolzano_2`, and the condition stayed `unknown` until a manual reload.

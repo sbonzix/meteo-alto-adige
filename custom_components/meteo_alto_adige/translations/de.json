@@ -60,6 +60,9 @@
       },
       "sunshine_duration": {
         "name": "Sonnenscheindauer"
+      },
+      "last_measurement": {
+        "name": "Letzte Messung"
       }
     }
   }

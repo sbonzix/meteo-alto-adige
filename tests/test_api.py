@@ -1,5 +1,7 @@
 """Unit tests for the pure parsing functions."""
 
+from datetime import datetime, timedelta, timezone
+
 import pytest
 
 from custom_components.meteo_alto_adige.api import (
@@ -7,6 +9,7 @@ from custom_components.meteo_alto_adige.api import (
     Station,
     parse_sensor_data,
     parse_station_list,
+    parse_timestamp,
 )
 
 from .conftest import load_fixture_json
@@ -45,3 +48,42 @@ def test_parse_sensor_data_converts_wind_to_kmh() -> None:
     assert data["wind_gust"] == pytest.approx(18.0)
     assert data["temperature"] == -1.4
     assert data["humidity"] is None
+
+
+def test_parse_timestamp_cet() -> None:
+    assert parse_timestamp("2026-12-08T22:30:00CET") == datetime(
+        2026, 12, 8, 21, 30, tzinfo=timezone.utc
+    )
+
+
+def test_parse_timestamp_cest() -> None:
+    parsed = parse_timestamp("2026-07-08T14:10:00CEST")
+    assert parsed == datetime(2026, 7, 8, 12, 10, tzinfo=timezone.utc)
+    assert parsed.utcoffset() == timedelta(hours=2)
+
+
+@pytest.mark.parametrize(
+    "value",
+    [None, "", 42, "garbage", "2026-12-08T22:30:00", "2026-13-40T22:30:00CET",
+     "2026-12-08T22:30:00+01:00CET", "2026-12-08T22:30:00UTC"],
+)
+def test_parse_timestamp_invalid(value) -> None:
+    assert parse_timestamp(value) is None
+
+
+def test_parse_sensor_data_picks_newest_parsed_timestamp() -> None:
+    # As strings, "...23:30:00CEST" > "...22:50:00CET", but 23:30 CEST is 21:30 UTC.
+    payload = [
+        {"TYPE": "LT", "VALUE": 1.0, "DATE": "2026-10-25T23:30:00CEST"},
+        {"TYPE": "LF", "VALUE": 80, "DATE": "2026-10-25T22:50:00CET"},
+        {"TYPE": "WG", "VALUE": 1.0, "DATE": "garbage"},
+        {"TYPE": "N", "VALUE": 0.0},
+    ]
+    data = parse_sensor_data(payload, Station(station_id="83200MS", name="Bolzano"))
+    assert data["updated"] == datetime(2026, 10, 25, 21, 50, tzinfo=timezone.utc)
+
+
+def test_parse_sensor_data_without_valid_dates() -> None:
+    payload = [{"TYPE": "LT", "VALUE": 1.0, "DATE": "garbage"}]
+    data = parse_sensor_data(payload, Station(station_id="83200MS", name="Bolzano"))
+    assert data["updated"] is None
