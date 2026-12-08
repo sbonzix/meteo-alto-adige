@@ -43,7 +43,7 @@ Now:
 
 Later:
 
-- [ ] **T06 — README.** Explain observation vs. forecast source. Show how to keep one outdoor temperature in the Overview.
+- [x] **T06 — README.** Explain observation vs. forecast source. Show how to keep one outdoor temperature in the Overview.
   Replace the install section: a "My Home Assistant" button for the Marketplace repository (`marketplace_repository`, HA 2026.11+; `hacs_repository` for older HA), a `config_flow_start` button for `meteo_alto_adige`, then manual install.
   Done: both buttons open the right page in a real HA instance.
 - [ ] **T08 — Release 0.6.0.** Bump `manifest.json` version. Merge after CI (tests, Hassfest, HACS) is green. Create a full GitHub release, not only a tag.
