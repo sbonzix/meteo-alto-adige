@@ -55,6 +55,9 @@
       "wind_gust": {
         "name": "Windböe"
       },
+      "wind_bearing": {
+        "name": "Windrichtung"
+      },
       "solar_radiation": {
         "name": "Globalstrahlung"
       },

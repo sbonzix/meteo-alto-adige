@@ -35,10 +35,10 @@ Now:
   Done: unit tests for CET and CEST pass. The sensor shows the measurement time in the UI.
 - [x] **T03 — Stale data.** Mark the station entities unavailable when the newest measurement is older than 60 minutes (decision D1).
   Done: scenario — Given a fixture 2 h old, When the coordinator refreshes, Then the temperature sensor is `unavailable`.
-- [ ] **T04 — Follow the forecast source.** Track state changes of the source entity. Write the state and call `async_update_listeners` on change.
+- [x] **T04 — Follow the forecast source.** Track state changes of the source entity. Write the state and call `async_update_listeners` on change.
   Follow entity registry renames of the source and update the stored option. Seen on 2026-12-08: the source was re-added as `weather.esterno_bolzano_2`, and the condition stayed `unknown` until a manual reload.
   Done: scenario — Given a forecast card on `weather.esterno_bolzano`, When the source forecast changes or the source is renamed, Then the card and the condition update without a reload.
-- [ ] **T05 — Sensor metadata.** Add `DURATION` and `IRRADIANCE` device classes and a wind-bearing sensor. Move `device_info` to one shared base entity.
+- [x] **T05 — Sensor metadata.** Add `DURATION` and `IRRADIANCE` device classes and a wind-bearing sensor. Move `device_info` to one shared base entity.
   Done: the existing entity IDs keep their unique IDs. The sensors show correct icons and units in the UI.
 
 Later:

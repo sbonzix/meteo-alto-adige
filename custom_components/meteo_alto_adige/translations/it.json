@@ -55,6 +55,9 @@
       "wind_gust": {
         "name": "Raffica"
       },
+      "wind_bearing": {
+        "name": "Direzione del vento"
+      },
       "solar_radiation": {
         "name": "Radiazione solare"
       },

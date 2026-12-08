@@ -55,6 +55,9 @@
       "wind_gust": {
         "name": "Wind gust"
       },
+      "wind_bearing": {
+        "name": "Wind bearing"
+      },
       "solar_radiation": {
         "name": "Solar radiation"
       },

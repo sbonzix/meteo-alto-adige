@@ -16,20 +16,27 @@ from homeassistant.const import (
     UnitOfSpeed,
     UnitOfTemperature,
 )
-from homeassistant.core import HomeAssistant
+from homeassistant.core import (
+    CALLBACK_TYPE,
+    Event,
+    HomeAssistant,
+    callback,
+)
 from homeassistant.helpers.entity_platform import (
     AddConfigEntryEntitiesCallback,
 )
-from homeassistant.helpers.update_coordinator import (
-    CoordinatorEntity,
+from homeassistant.helpers.entity_registry import (
+    EventEntityRegistryUpdatedData,
+)
+from homeassistant.helpers.event import (
+    EventStateChangedData,
+    async_track_entity_registry_updated_event,
+    async_track_state_change_event,
 )
 
-from .const import (
-    CONF_FORECAST_ENTITY,
-    CONF_STATION_NAME,
-    DOMAIN,
-)
+from .const import CONF_FORECAST_ENTITY
 from .coordinator import MeteoAltoAdigeCoordinator
+from .entity import MeteoAltoAdigeEntity
 
 
 VALID_CONDITIONS = {
@@ -70,12 +77,11 @@ async def async_setup_entry(
 
 
 class MeteoAltoAdigeWeather(
-    CoordinatorEntity[MeteoAltoAdigeCoordinator],
+    MeteoAltoAdigeEntity,
     WeatherEntity,
 ):
     """Weather entity combining observations and optional forecast."""
 
-    _attr_has_entity_name = True
     _attr_name = None
 
     _attr_native_temperature_unit = (
@@ -87,16 +93,6 @@ class MeteoAltoAdigeWeather(
     )
     _attr_native_precipitation_unit = "mm"
 
-    _attr_attribution = (
-        "IT: Dati delle stazioni meteorologiche: "
-        "Agenzia per la Protezione civile, "
-        "Provincia autonoma di Bolzano - Alto Adige. | "
-        "DE: Wetterstationsdaten: Agentur für Bevölkerungsschutz, "
-        "Autonome Provinz Bozen - Südtirol. | "
-        "EN: Weather-station data: Civil Protection Agency, "
-        "Autonomous Province of Bolzano - South Tyrol."
-    )
-
     def __init__(
         self,
         hass: HomeAssistant,
@@ -105,27 +101,109 @@ class MeteoAltoAdigeWeather(
     ) -> None:
         """Initialize the weather entity."""
 
-        super().__init__(coordinator)
+        super().__init__(entry, coordinator)
 
         self.hass = hass
         self.entry = entry
+        self._unsub_source: list[CALLBACK_TYPE] = []
 
         self._attr_unique_id = (
             f"{entry.entry_id}_weather"
         )
 
-        self._attr_device_info = {
-            "identifiers": {
-                (
-                    DOMAIN,
-                    entry.data["station_id"],
-                )
-            },
-            "name": entry.data[CONF_STATION_NAME],
-            "manufacturer": (
-                "Provincia autonoma di Bolzano"
+    async def async_added_to_hass(self) -> None:
+        """Start to follow the forecast source."""
+
+        await super().async_added_to_hass()
+        self._async_track_source()
+        self.async_on_remove(self._async_untrack_source)
+
+    @callback
+    def _async_track_source(self) -> None:
+        """Track state changes and renames of the forecast source."""
+
+        self._async_untrack_source()
+        entity_id = self.forecast_entity_id
+
+        if entity_id is None or entity_id == self.entity_id:
+            return
+
+        self._unsub_source = [
+            async_track_state_change_event(
+                self.hass,
+                entity_id,
+                self._async_source_changed,
             ),
-        }
+            async_track_entity_registry_updated_event(
+                self.hass,
+                entity_id,
+                self._async_source_registry_updated,
+            ),
+        ]
+
+    @callback
+    def _async_untrack_source(self) -> None:
+        """Stop to follow the forecast source."""
+
+        for unsub in self._unsub_source:
+            unsub()
+        self._unsub_source = []
+
+    @callback
+    def _async_refresh_from_source(self) -> None:
+        """Write the state and push the forecast to subscribers."""
+
+        self.async_write_ha_state()
+        self.entry.async_create_task(
+            self.hass,
+            self.async_update_listeners(None),
+        )
+
+    @callback
+    def _async_source_changed(
+        self,
+        event: Event[EventStateChangedData],
+    ) -> None:
+        """Handle a state change of the forecast source."""
+
+        self._async_refresh_from_source()
+
+    @callback
+    def _async_source_registry_updated(
+        self,
+        event: Event[EventEntityRegistryUpdatedData],
+    ) -> None:
+        """Store the new entity ID when the source is renamed."""
+
+        data = event.data
+
+        if data["action"] != "update" or "old_entity_id" not in data:
+            return
+
+        self.hass.config_entries.async_update_entry(
+            self.entry,
+            options={
+                **self.entry.options,
+                CONF_FORECAST_ENTITY: data["entity_id"],
+            },
+        )
+        self._async_track_source()
+        self._async_refresh_from_source()
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        """Write the state and push the forecast to subscribers.
+
+        The base CoordinatorEntity only writes the state. The source
+        can change its forecast without a state change, so the
+        coordinator interval is the upper bound for a stale forecast.
+        """
+
+        super()._handle_coordinator_update()
+        self.entry.async_create_task(
+            self.hass,
+            self.async_update_listeners(None),
+        )
 
     @property
     def forecast_entity_id(self) -> str | None:
