@@ -29,6 +29,9 @@ async def test_diagnostics(hass: HomeAssistant, hass_client, mock_api) -> None:
 
     assert result["entry"]["data"]["station_id"] == "83200MS"
     assert result["data"]["temperature"] == -1.4
+    assert sorted(result["data"]["sensor_types"]) == sorted(
+        row["TYPE"] for row in load_fixture_json("sensors_83200MS.json")
+    )
     assert result["coordinator"]["last_update_success"] is True
     assert result["coordinator"]["last_exception"] is None
     assert result["raw_sensors_payload"] == load_fixture_json(

@@ -2,9 +2,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorEntityDescription, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import DEGREE, PERCENTAGE, EntityCategory, UnitOfIrradiance, UnitOfPrecipitationDepth, UnitOfPressure, UnitOfSpeed, UnitOfTemperature, UnitOfTime
+from homeassistant.const import DEGREE, PERCENTAGE, EntityCategory, UnitOfIrradiance, UnitOfLength, UnitOfPrecipitationDepth, UnitOfPressure, UnitOfSpeed, UnitOfTemperature, UnitOfTime
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from .const import API_SENSOR_TYPES, DOMAIN
 from .coordinator import MeteoAltoAdigeCoordinator
 from .entity import MeteoAltoAdigeEntity
 
@@ -32,10 +34,22 @@ DESCRIPTIONS = (
  Desc(key="wind_gust", translation_key="wind_gust", device_class=SensorDeviceClass.WIND_SPEED, native_unit_of_measurement=UnitOfSpeed.KILOMETERS_PER_HOUR, state_class=SensorStateClass.MEASUREMENT),
  Desc(key="wind_bearing", translation_key="wind_bearing", device_class=SensorDeviceClass.WIND_DIRECTION, native_unit_of_measurement=DEGREE, state_class=SensorStateClass.MEASUREMENT_ANGLE),
  Desc(key="solar_radiation", translation_key="solar_radiation", device_class=SensorDeviceClass.IRRADIANCE, native_unit_of_measurement=UnitOfIrradiance.WATTS_PER_SQUARE_METER, state_class=SensorStateClass.MEASUREMENT),
+ Desc(key="snow_height", translation_key="snow_height", device_class=SensorDeviceClass.DISTANCE, native_unit_of_measurement=UnitOfLength.CENTIMETERS, state_class=SensorStateClass.MEASUREMENT),
  Desc(key="last_measurement", translation_key="last_measurement", data_key="updated", device_class=SensorDeviceClass.TIMESTAMP, entity_category=EntityCategory.DIAGNOSTIC),
 )
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback) -> None:
-    async_add_entities([StationSensor(entry, entry.runtime_data, d) for d in DESCRIPTIONS])
+    """Create sensors for the types the station reports; remove the others (D2)."""
+    coordinator = entry.runtime_data
+    reported = coordinator.data["sensor_types"]
+    registry = er.async_get(hass)
+    created = []
+    for d in DESCRIPTIONS:
+        api_type = API_SENSOR_TYPES.get(d.data_key or d.key)
+        if api_type is None or api_type in reported:
+            created.append(d)
+        elif entity_id := registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_{d.key}"):
+            registry.async_remove(entity_id)
+    async_add_entities([StationSensor(entry, coordinator, d) for d in created])
 class StationSensor(MeteoAltoAdigeEntity, SensorEntity):
     """Representation of a station measurement."""
 

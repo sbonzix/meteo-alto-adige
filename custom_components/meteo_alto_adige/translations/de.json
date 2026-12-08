@@ -64,6 +64,9 @@
       "sunshine_duration": {
         "name": "Sonnenscheindauer"
       },
+      "snow_height": {
+        "name": "Schneehöhe"
+      },
       "last_measurement": {
         "name": "Letzte Messung"
       }

@@ -9,8 +9,10 @@ from typing import Any
 from aiohttp import ClientError, ClientSession
 
 from .const import (
+    API_SENSOR_TYPES,
     SENSORS_URL,
     STATIONS_URL,
+    WEATHER_STATION_SUFFIXES,
 )
 
 
@@ -107,8 +109,8 @@ def parse_station_list(
 
         station_code = str(station_code)
 
-        # Only meteorological stations.
-        if not station_code.upper().endswith("MS"):
+        # Only weather, snow and wind stations.
+        if not station_code.upper().endswith(WEATHER_STATION_SUFFIXES):
             continue
 
         name = (
@@ -159,32 +161,19 @@ def parse_sensor_data(
         if sensor_type:
             sensors[str(sensor_type)] = item
 
-    def value(
-        sensor_type: str,
-    ) -> float | None:
-        sensor = sensors.get(sensor_type)
-
-        if sensor is None:
-            return None
-
-        return _as_float(sensor.get("VALUE"))
+    # Wind bearing is in degrees, as Home Assistant expects.
+    measurements = {
+        key: _as_float(sensors[sensor_type].get("VALUE"))
+        if sensor_type in sensors
+        else None
+        for key, sensor_type in API_SENSOR_TYPES.items()
+    }
 
     # API wind measurements are m/s.
     # The integration exposes km/h.
-    wind_speed_ms = value("WG")
-    wind_gust_ms = value("WG.BOE")
-
-    wind_speed = (
-        wind_speed_ms * 3.6
-        if wind_speed_ms is not None
-        else None
-    )
-
-    wind_gust = (
-        wind_gust_ms * 3.6
-        if wind_gust_ms is not None
-        else None
-    )
+    for key in ("wind_speed", "wind_gust"):
+        if measurements[key] is not None:
+            measurements[key] *= 3.6
 
     # Use the newest timestamp present in the response.
     timestamps = [
@@ -203,20 +192,9 @@ def parse_sensor_data(
         "longitude": station.longitude,
         "updated": updated,
 
-        "temperature": value("LT"),
-        "humidity": value("LF"),
-        "pressure": value("LD.RED"),
-
-        "precipitation": value("N"),
-
-        "wind_speed": wind_speed,
-        "wind_gust": wind_gust,
-
-        # Home Assistant accepts degrees for wind bearing.
-        "wind_bearing": value("WR"),
-
-        "solar_radiation": value("GS"),
-        "sunshine_duration": value("SD"),
+        # API TYPE codes present in the payload, even with an empty VALUE.
+        "sensor_types": set(sensors),
+        **measurements,
     }
 
 

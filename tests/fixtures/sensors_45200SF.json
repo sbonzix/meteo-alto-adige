@@ -1,0 +1,62 @@
+[
+  {
+    "SCODE": "45200SF",
+    "TYPE": "LT",
+    "DESC_D": "Lufttemperatur",
+    "DESC_I": "Temperatura dell´aria",
+    "DESC_L": "Temperatura dl’aria",
+    "UNIT": "°C",
+    "DATE": "2026-12-08T22:50:00CET",
+    "VALUE": -3.1
+  },
+  {
+    "SCODE": "45200SF",
+    "TYPE": "WR",
+    "DESC_D": "Windrichtung",
+    "DESC_I": "Direzione del vento",
+    "DESC_L": "Direzion dl vënt",
+    "UNIT": "° ",
+    "DATE": "2026-12-08T22:50:00CET",
+    "VALUE": 260.0
+  },
+  {
+    "SCODE": "45200SF",
+    "TYPE": "WG",
+    "DESC_D": "Windgeschwindigkeit",
+    "DESC_I": "Velocità del vento",
+    "DESC_L": "Slune dl vënt",
+    "UNIT": "m/s",
+    "DATE": "2026-12-08T22:50:00CET",
+    "VALUE": 1.0
+  },
+  {
+    "SCODE": "45200SF",
+    "TYPE": "WG.BOE",
+    "DESC_D": "Windgeschwindigkeit Böe",
+    "DESC_I": "Velocitá raffica",
+    "DESC_L": "Slune dl vënt",
+    "UNIT": "m/s",
+    "DATE": "2026-12-08T22:50:00CET",
+    "VALUE": 1.5
+  },
+  {
+    "SCODE": "45200SF",
+    "TYPE": "LF",
+    "DESC_D": "relative Luftfeuchte",
+    "DESC_I": "Umidità relativa",
+    "DESC_L": "Tume relatif",
+    "UNIT": "%",
+    "DATE": "2026-12-08T22:50:00CET",
+    "VALUE": 68.8
+  },
+  {
+    "SCODE": "45200SF",
+    "TYPE": "HS",
+    "DESC_D": "Schneehöhe",
+    "DESC_I": "Altezza neve al suolo",
+    "DESC_L": "Autëza dla nëif",
+    "UNIT": "cm",
+    "DATE": "2026-12-08T22:50:00CET",
+    "VALUE": 21.8
+  }
+]

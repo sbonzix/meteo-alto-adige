@@ -13,6 +13,66 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
+          669803.015637213,
+          5123442.043259705
+        ]
+      },
+      "properties": {
+        "SCODE": "89940PG",
+        "NAME_D": "ETSCH BEI SALURN",
+        "NAME_I": "ADIGE A SALORNO",
+        "NAME_L": "ETSCH BEI SALURN",
+        "NAME_E": "ETSCH BEI SALURN",
+        "ALT": 205.57,
+        "LONG": 11.20262,
+        "LAT": 46.243333
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          744723.3507957777,
+          5192575.7005686425
+        ]
+      },
+      "properties": {
+        "SCODE": "45200SF",
+        "NAME_D": "Gsies Pfinnalm",
+        "NAME_I": "Casies Malga Pfinn",
+        "NAME_L": "Gsies Pfinnalm",
+        "NAME_E": "Gsies Pfinnalm",
+        "ALT": 2152,
+        "LONG": 12.2096,
+        "LAT": 46.8417
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          688387.4448635259,
+          5165389.11614639
+        ]
+      },
+      "properties": {
+        "SCODE": "82500WS",
+        "NAME_D": "Rittner Horn",
+        "NAME_I": "Corno del Renon",
+        "NAME_L": "Rittner Horn",
+        "NAME_E": "Rittner Horn",
+        "ALT": 2260,
+        "LONG": 11.4604,
+        "LAT": 46.6156
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
           677470.5360380183,
           5151946.593559685
         ]
