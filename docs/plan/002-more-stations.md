@@ -23,7 +23,7 @@ Out of scope: water stations and water temperature (WT). They belong to a hydrol
   Done: scenario — Given the station list fixture, When the user opens the config flow, Then `SF` and `WS` stations are listed with their altitude, and water stations are not.
 - [x] **T02 — Snow height sensor.** Add `snow_height` from `HS`: device class `DISTANCE`, unit cm, state class `MEASUREMENT`. Translations in en, it, de.
   Done: scenario — Given a recorded `SF` station payload, When the entry sets up, Then the snow height sensor shows the fixture value in cm.
-- [ ] **T03 — Create only reported sensors.** At setup, create a sensor only when its type is in the station payload. Keep the weather entity for every station. Handle existing entities of types the station never reports (decision D2).
+- [x] **T03 — Create only reported sensors.** At setup, create a sensor only when its type is in the station payload. Keep the weather entity for every station. Handle existing entities of types the station never reports (decision D2).
   Done: scenario — Given a recorded `WS` station payload without pressure, When the entry sets up, Then no pressure sensor exists and the temperature sensor has its value. Existing unique IDs do not change.
 - [ ] **T04 — Release 0.7.0.** Bump the version, merge after CI is green, create a full GitHub release. It also ships diagnostics from plan 001.
   Done: the user's HA shows 0.7.0 installed, and `weather.esterno_bolzano` and its sensors keep their entity IDs and history.

@@ -92,3 +92,16 @@ def test_parse_sensor_data_without_valid_dates() -> None:
     payload = [{"TYPE": "LT", "VALUE": 1.0, "DATE": "garbage"}]
     data = parse_sensor_data(payload, Station(station_id="83200MS", name="Bolzano"))
     assert data["updated"] is None
+
+
+def test_parse_sensor_data_lists_reported_types() -> None:
+    """Given a payload with an LT row and an empty LF row,
+    Then both types count as reported and LF has no value."""
+    payload = [
+        {"TYPE": "LT", "VALUE": 1.0, "DATE": "2026-12-08T22:50:00CET"},
+        {"TYPE": "LF", "VALUE": "", "DATE": "2026-12-08T22:50:00CET"},
+    ]
+    data = parse_sensor_data(payload, Station(station_id="83200MS", name="Bolzano"))
+    assert data["sensor_types"] == frozenset({"LT", "LF"})
+    assert data["humidity"] is None
+    assert data["pressure"] is None
