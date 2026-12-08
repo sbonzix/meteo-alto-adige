@@ -1,0 +1,52 @@
+{
+  "type": "FeatureCollection",
+  "name": "station",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "EPSG:25832"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          677470.5360380183,
+          5151946.593559685
+        ]
+      },
+      "properties": {
+        "SCODE": "83200MS",
+        "NAME_D": "Bozen",
+        "NAME_I": "Bolzano",
+        "NAME_L": "Bulsan",
+        "NAME_E": "Bolzano",
+        "ALT": 245,
+        "LONG": 11.3128,
+        "LAT": 46.4977
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          663377.2158908213,
+          5172710.654838316
+        ]
+      },
+      "properties": {
+        "SCODE": "23200MS",
+        "NAME_D": "Meran",
+        "NAME_I": "Merano",
+        "NAME_L": "Maran",
+        "NAME_E": "Meran",
+        "ALT": 330,
+        "LONG": 11.1366,
+        "LAT": 46.688
+      }
+    }
+  ]
+}

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from aiohttp import ClientError, ClientSession
@@ -40,6 +41,40 @@ def _as_float(
         return float(value)
     except (TypeError, ValueError):
         return None
+
+
+# The API appends the local zone name instead of a UTC offset.
+_ZONE_OFFSETS = {
+    "CEST": timezone(timedelta(hours=2)),
+    "CET": timezone(timedelta(hours=1)),
+}
+
+
+def parse_timestamp(
+    value: Any,
+) -> datetime | None:
+    """Convert an API DATE like 2026-12-08T22:30:00CET to an aware datetime."""
+
+    if not isinstance(value, str):
+        return None
+
+    for zone, offset in _ZONE_OFFSETS.items():
+        if not value.endswith(zone):
+            continue
+
+        try:
+            local = datetime.fromisoformat(
+                value.removesuffix(zone)
+            )
+        except ValueError:
+            return None
+
+        if local.tzinfo is not None:
+            return None
+
+        return local.replace(tzinfo=offset)
+
+    return None
 
 
 def parse_station_list(
@@ -152,13 +187,13 @@ def parse_sensor_data(
     )
 
     # Use the newest timestamp present in the response.
-    dates = [
-        item.get("DATE")
+    timestamps = [
+        timestamp
         for item in payload
-        if item.get("DATE")
+        if (timestamp := parse_timestamp(item.get("DATE")))
     ]
 
-    updated = max(dates) if dates else None
+    updated = max(timestamps, default=None)
 
     return {
         "name": station.name,

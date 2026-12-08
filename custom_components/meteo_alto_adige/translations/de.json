@@ -55,11 +55,17 @@
       "wind_gust": {
         "name": "Windböe"
       },
+      "wind_bearing": {
+        "name": "Windrichtung"
+      },
       "solar_radiation": {
         "name": "Globalstrahlung"
       },
       "sunshine_duration": {
         "name": "Sonnenscheindauer"
+      },
+      "last_measurement": {
+        "name": "Letzte Messung"
       }
     }
   }

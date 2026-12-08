@@ -2,15 +2,15 @@ from __future__ import annotations
 from dataclasses import dataclass
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorEntityDescription, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import PERCENTAGE, UnitOfPrecipitationDepth, UnitOfPressure, UnitOfSpeed, UnitOfTemperature, UnitOfVolumetricFlux
+from homeassistant.const import DEGREE, PERCENTAGE, EntityCategory, UnitOfIrradiance, UnitOfPrecipitationDepth, UnitOfPressure, UnitOfSpeed, UnitOfTemperature, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
-from .const import CONF_STATION_NAME
 from .coordinator import MeteoAltoAdigeCoordinator
+from .entity import MeteoAltoAdigeEntity
 
 @dataclass(frozen=True, kw_only=True)
-class Desc(SensorEntityDescription): pass
+class Desc(SensorEntityDescription):
+    data_key: str | None = None  # Coordinator data key, when it differs from key.
 DESCRIPTIONS = (
  Desc(key="temperature", translation_key="temperature", device_class=SensorDeviceClass.TEMPERATURE, native_unit_of_measurement=UnitOfTemperature.CELSIUS, state_class=SensorStateClass.MEASUREMENT),
  Desc(key="humidity", translation_key="humidity", device_class=SensorDeviceClass.HUMIDITY, native_unit_of_measurement=PERCENTAGE, state_class=SensorStateClass.MEASUREMENT),
@@ -24,64 +24,34 @@ DESCRIPTIONS = (
  Desc(
      key="sunshine_duration",
      translation_key="sunshine_duration",
-     native_unit_of_measurement="s",
+     device_class=SensorDeviceClass.DURATION,
+     native_unit_of_measurement=UnitOfTime.SECONDS,
      state_class=SensorStateClass.MEASUREMENT,
  ),
  Desc(key="wind_speed", translation_key="wind_speed", device_class=SensorDeviceClass.WIND_SPEED, native_unit_of_measurement=UnitOfSpeed.KILOMETERS_PER_HOUR, state_class=SensorStateClass.MEASUREMENT),
  Desc(key="wind_gust", translation_key="wind_gust", device_class=SensorDeviceClass.WIND_SPEED, native_unit_of_measurement=UnitOfSpeed.KILOMETERS_PER_HOUR, state_class=SensorStateClass.MEASUREMENT),
- Desc(key="solar_radiation", translation_key="solar_radiation", native_unit_of_measurement="W/m²", state_class=SensorStateClass.MEASUREMENT),
+ Desc(key="wind_bearing", translation_key="wind_bearing", device_class=SensorDeviceClass.WIND_DIRECTION, native_unit_of_measurement=DEGREE, state_class=SensorStateClass.MEASUREMENT_ANGLE),
+ Desc(key="solar_radiation", translation_key="solar_radiation", device_class=SensorDeviceClass.IRRADIANCE, native_unit_of_measurement=UnitOfIrradiance.WATTS_PER_SQUARE_METER, state_class=SensorStateClass.MEASUREMENT),
+ Desc(key="last_measurement", translation_key="last_measurement", data_key="updated", device_class=SensorDeviceClass.TIMESTAMP, entity_category=EntityCategory.DIAGNOSTIC),
 )
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback) -> None:
     async_add_entities([StationSensor(entry, entry.runtime_data, d) for d in DESCRIPTIONS])
-class StationSensor(
-        CoordinatorEntity[MeteoAltoAdigeCoordinator],
-        SensorEntity,
-    ):
-        """Representation of a station measurement."""
-    
-        _attr_has_entity_name = True
-    
-        _attr_attribution = (
-            "IT: Dati: Agenzia per la Protezione civile, "
-            "Provincia autonoma di Bolzano - Alto Adige. | "
-            "DE: Daten: Agentur für Bevölkerungsschutz, "
-            "Autonome Provinz Bozen - Südtirol. | "
-            "EN: Data: Civil Protection Agency, "
-            "Autonomous Province of Bolzano - South Tyrol."
-        )
-    
-        def __init__(
-            self,
-            entry,
-            coordinator,
-            description,
-        ):
-            """Initialize the sensor."""
-    
-            super().__init__(coordinator)
-    
-            self.entity_description = description
-            self._attr_unique_id = (
-                f"{entry.entry_id}_{description.key}"
-            )
-    
-            self._attr_device_info = {
-                "identifiers": {
-                    (
-                        "meteo_alto_adige",
-                        entry.data["station_id"],
-                    )
-                },
-                "name": entry.data[CONF_STATION_NAME],
-                "manufacturer": (
-                    "Provincia autonoma di Bolzano"
-                ),
-            }
-    
-        @property
-        def native_value(self):
-            """Return the current sensor value."""
-    
-            return self.coordinator.data.get(
-                self.entity_description.key
-            )
+class StationSensor(MeteoAltoAdigeEntity, SensorEntity):
+    """Representation of a station measurement."""
+
+    def __init__(
+        self,
+        entry: ConfigEntry,
+        coordinator: MeteoAltoAdigeCoordinator,
+        description: Desc,
+    ) -> None:
+        """Initialize the sensor."""
+        super().__init__(entry, coordinator)
+        self.entity_description = description
+        self._attr_unique_id = f"{entry.entry_id}_{description.key}"
+
+    @property
+    def native_value(self):
+        """Return the current sensor value."""
+        description = self.entity_description
+        return self.coordinator.data.get(description.data_key or description.key)

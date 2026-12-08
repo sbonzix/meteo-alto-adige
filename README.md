@@ -16,6 +16,7 @@ Bolzano - South Tyrol.
 - Wind direction in degrees
 - Global solar radiation
 - Sunshine duration
+- Time of the last measurement
 - Optional external Home Assistant weather entity for conditions
   and forecasts
 - Daily, hourly and twice-daily forecasts when supported
@@ -50,7 +51,56 @@ The forecast source can be configured or changed from:
 
 Settings > Devices & services > Meteo Alto Adige Stations > Configure
 
-## Manual installation
+## Observations and forecast source
+
+The measurements always come from the selected provincial station.
+The forecast source only supplies the condition and the forecasts.
+
+Other weather integrations also report their own observations,
+often from a different station. Example: MeteoEuregio picks the
+station nearest to its configured coordinates and ignores altitude.
+In Bolzano it can pick Jenesien (973 m) instead of Bolzano (245 m).
+On winter nights, the two can differ by more than 7 °C.
+
+To show one outdoor temperature in the Overview:
+
+1. Set the forecast integration to the coordinates of your station.
+   The station coordinates are attributes of this weather entity.
+2. Hide the forecast weather entity:
+   Settings > Entities > the entity > Settings > Visible.
+   It still works as the forecast source.
+
+If the forecast entity is renamed, this integration follows the new
+entity ID. If it is deleted and added again, select it again under
+Configure.
+
+## Data age
+
+Each station sends new data every 10 minutes. When the newest
+measurement is older than 60 minutes, all entities of the station
+become unavailable. The **Last measurement** diagnostic sensor shows
+the time of the newest measurement.
+
+## Installation
+
+### Marketplace (Home Assistant 2026.11 or later)
+
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=sbonzix&repository=meteo-alto-adige&category=integration)
+
+1. Select the button above, then select **Download**.
+2. Restart Home Assistant.
+3. Add the integration:
+
+[![Open your Home Assistant instance and start setting up Meteo Alto Adige Stations.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=meteo_alto_adige)
+
+### HACS (Home Assistant before 2026.11)
+
+[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=sbonzix&repository=meteo-alto-adige&category=integration)
+
+Download the integration, restart Home Assistant, then add it with
+the second button above.
+
+### Manual installation
 
 Copy:
 
@@ -65,11 +115,6 @@ Restart Home Assistant, then open:
 Search for:
 
     Meteo Alto Adige Stations
-
-## HACS or Marketplace installation
-
-Add this GitHub repository as a custom integration repository,
-install the integration and restart Home Assistant.
 
 ## Disclaimer
 
