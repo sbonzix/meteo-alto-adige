@@ -52,7 +52,7 @@ Later:
   Done: the repository page shows the description and topics.
 - [x] **T10 — Default catalog PR (owner).** Fork `hacs/default`, add `sbonzix/meteo-alto-adige` to the `integration` file in alphabetical order, fill in the full PR template. Review takes months.
   Done: the PR is open and its checks pass. Already done: hacs/default PR #13292 merged on 2026-11-04.
-- [ ] **T07 — Diagnostics.** Add `diagnostics.py` with the raw station payload for bug reports.
+- [x] **T07 — Diagnostics.** Add `diagnostics.py` with the raw station payload for bug reports.
 
 ## Green
 
